@@ -1,0 +1,24 @@
+name: Build PSP
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar com pspdev (Docker)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src ghcr.io/pspdev/pspdev:latest \
+            sh -c "psp-cmake -S psp-hello -B build && cmake --build build"
+
+      - name: Enviar EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic1-PSP-hello
+          path: build/EBOOT.PBP
+          if-no-files-found: error
