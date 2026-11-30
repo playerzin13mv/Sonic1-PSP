@@ -532,7 +532,10 @@ void PspLog(const char *fmt, ...);
 extern unsigned int pspTexFmt;
 void PspCopyLine(ushort *dst, const ushort *src, int w);
 #define PSP_DIAG(...) PspLog(__VA_ARGS__)
+#define PSP_MEM(label) PspMem(label)
+void PspMem(const char *label);
 #else
 #define PSP_DIAG(...)
+#define PSP_MEM(label)
 #endif
 #endif // !RETROENGINE_H

@@ -3,6 +3,11 @@
 #include <stdarg.h>
 #include <stdlib.h>
 
+#ifdef RETRO_PSP
+#include <new>
+#include <pspkernel.h>
+#endif
+
 #if !RETRO_USE_ORIGINAL_CODE
 
 #if RETRO_PLATFORM == RETRO_WIN
@@ -101,6 +106,79 @@ void PspCopyLine(ushort *dst, const ushort *src, int w)
     }
 }
 
+static bool pspLogReady = false;
+
+// Maior malloc que ainda funciona (busca binaria), em bytes
+static unsigned long PspLargestMalloc()
+{
+    unsigned long lo = 0, hi = 64ul * 1024 * 1024;
+    while (hi - lo > 64 * 1024) {
+        unsigned long mid = (lo + hi) / 2;
+        void *p           = malloc(mid);
+        if (p) {
+            free(p);
+            lo = mid;
+        }
+        else {
+            hi = mid;
+        }
+    }
+    return lo;
+}
+
+// Registra quanta memoria ainda existe neste ponto da inicializacao
+void PspMem(const char *label)
+{
+    PspLog("mem[%s]: maior malloc ~%lu KB | sistema: livre=%lu KB maior_bloco=%lu KB", label, PspLargestMalloc() / 1024,
+           (unsigned long)sceKernelTotalFreeMemSize() / 1024, (unsigned long)sceKernelMaxFreeMemSize() / 1024);
+}
+
+// Alocacoes grandes do motor (new) aparecem no log; falhas tambem
+void *operator new(size_t n)
+{
+    void *p = malloc(n);
+    if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
+    if (!p) throw std::bad_alloc();
+    return p;
+}
+void *operator new[](size_t n)
+{
+    void *p = malloc(n);
+    if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new[](%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
+    if (!p) throw std::bad_alloc();
+    return p;
+}
+void operator delete(void *p) noexcept { free(p); }
+void operator delete[](void *p) noexcept { free(p); }
+void operator delete(void *p, size_t) noexcept { free(p); }
+void operator delete[](void *p, size_t) noexcept { free(p); }
+
+// Alocacoes grandes feitas pelo SDL
+static SDL_malloc_func pspOrigMalloc;
+static SDL_calloc_func pspOrigCalloc;
+static SDL_realloc_func pspOrigRealloc;
+static SDL_free_func pspOrigFree;
+
+static void *PspSDLMalloc(size_t n)
+{
+    void *p = pspOrigMalloc(n);
+    if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("SDL malloc(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
+    return p;
+}
+static void *PspSDLCalloc(size_t a, size_t b)
+{
+    void *p = pspOrigCalloc(a, b);
+    if (pspLogReady && (a * b >= 128 * 1024 || !p)) PspLog("SDL calloc(%lu KB) -> %s", (unsigned long)(a * b / 1024), p ? "ok" : "FALHOU");
+    return p;
+}
+static void *PspSDLRealloc(void *q, size_t n)
+{
+    void *p = pspOrigRealloc(q, n);
+    if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("SDL realloc(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
+    return p;
+}
+static void PspSDLFree(void *p) { pspOrigFree(p); }
+
 static void PspHeapProbe()
 {
     unsigned long sizes[] = { 1024, 4096, 8192, 16384 };
@@ -122,6 +200,10 @@ int main(int argc, char *argv[])
     engineDebugMode = true;
     PspLog("main: inicio (argc=%d)", argc);
     PspHeapProbe();
+    SDL_GetMemoryFunctions(&pspOrigMalloc, &pspOrigCalloc, &pspOrigRealloc, &pspOrigFree);
+    SDL_SetMemoryFunctions(PspSDLMalloc, PspSDLCalloc, PspSDLRealloc, PspSDLFree);
+    pspLogReady = true;
+    PspMem("main inicio");
 #endif
 
 #if !RETRO_USE_ORIGINAL_CODE

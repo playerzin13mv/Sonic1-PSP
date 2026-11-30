@@ -341,8 +341,10 @@ void RetroEngine::Init()
 #ifdef RETRO_PSP
     bool pspCfg    = LoadGameConfig("Data/Game/GameConfig.bin");
     PSP_DIAG("LoadGameConfig -> %d (%s)", (int)pspCfg, SDL_GetError());
+    PSP_MEM("apos LoadGameConfig");
     bool pspRender = pspCfg && InitRenderDevice();
     PSP_DIAG("InitRenderDevice -> %d (%s)", (int)pspRender, SDL_GetError());
+    PSP_MEM("apos InitRenderDevice");
     bool pspAudio  = pspRender && InitAudioPlayback();
     PSP_DIAG("InitAudioPlayback -> %d (%s)", (int)pspAudio, SDL_GetError());
     if (pspCfg) {

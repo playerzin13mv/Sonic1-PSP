@@ -107,6 +107,7 @@ int InitRenderDevice()
     Engine.useHQModes  = false;
     Engine.window = SDL_CreateWindow(gameTitle, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 480, 272, flags);
     PSP_DIAG("SDL_CreateWindow -> %p (%s)", (void *)Engine.window, SDL_GetError());
+    PSP_MEM("apos janela");
 #else
     Engine.window  = SDL_CreateWindow(gameTitle, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_XSIZE * Engine.windowScale,
                                      SCREEN_YSIZE * Engine.windowScale, SDL_WINDOW_ALLOW_HIGHDPI | flags);
@@ -121,6 +122,7 @@ int InitRenderDevice()
     Engine.renderer = SDL_CreateRenderer(Engine.window, -1, SDL_RENDERER_ACCELERATED);
 #ifdef RETRO_PSP
     PSP_DIAG("SDL_CreateRenderer -> %p (%s)", (void *)Engine.renderer, SDL_GetError());
+    PSP_MEM("apos renderer");
 #endif
 
     if (!Engine.renderer) {
@@ -159,6 +161,7 @@ int InitRenderDevice()
 
 #ifdef RETRO_PSP
     PSP_DIAG("screenBuffer -> %p (%s)", (void *)Engine.screenBuffer, SDL_GetError());
+    PSP_MEM("apos screenBuffer");
 #endif
     if (!Engine.screenBuffer) {
         PrintLog("ERROR: failed to create screen buffer!\nerror msg: %s", SDL_GetError());
