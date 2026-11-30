@@ -11,7 +11,15 @@ set_target_properties(RetroEngine PROPERTIES
 target_compile_options(RetroEngine PRIVATE -G0 $<$<COMPILE_LANGUAGE:CXX>:-fpermissive>)
 
 # --- SDL2 (porte do pspdev) ---
+# No PSP o SDL2main fornece o main() real e chama SDL_main (o main do jogo).
+# Precisa vir ANTES do SDL2 na linha de link.
 find_package(SDL2 QUIET)
+if(TARGET SDL2::SDL2main)
+    target_link_libraries(RetroEngine PRIVATE SDL2::SDL2main)
+else()
+    target_link_libraries(RetroEngine PRIVATE SDL2main)
+endif()
+
 if(TARGET SDL2::SDL2)
     target_link_libraries(RetroEngine PRIVATE SDL2::SDL2)
 elseif(TARGET SDL2::SDL2-static)
