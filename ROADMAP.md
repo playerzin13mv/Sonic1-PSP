@@ -1,6 +1,6 @@
 # Roadmap — Sonic 1 PSP
 
-Progresso: **8 de 31 passos (26%)** — atualizado em 29/11/2026
+Progresso: **9 de 31 passos (29%)** — atualizado em 29/11/2026
 
 Marque `[x]` quando um passo for concluído.
 
@@ -18,9 +18,9 @@ Marque `[x]` quando um passo for concluído.
 - [x] Compilar um "hello world" de PSP e gerar o EBOOT.PBP
 - [x] Testar o hello world no PPSSPP
 
-## Fase 2 — Compilar o RSDKv4 para PSP (0/4)
+## Fase 2 — Compilar o RSDKv4 para PSP (1/4)
 
-- [ ] Criar o toolchain/CMake para PSP
+- [x] Criar o toolchain/CMake para PSP
 - [ ] Resolver as dependências (SDL2 do pspdev, ogg/vorbis)
 - [ ] Desativar o que não precisa (vídeo de intro, mods, rede)
 - [ ] Build completa sem erros, gerando o EBOOT.PBP

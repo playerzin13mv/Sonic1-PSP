@@ -20,7 +20,7 @@ jobs:
               -DRETRO_USE_HW_RENDER=OFF \
               -DRETRO_MOD_LOADER=OFF \
               -DRETRO_NETWORKING=OFF &&
-            cmake --build build-rsdkv4 -j2
+            cmake --build build-rsdkv4 -j2 -- -k
           "
 
       - name: Enviar EBOOT.PBP

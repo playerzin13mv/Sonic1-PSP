@@ -8,7 +8,7 @@ set_target_properties(RetroEngine PROPERTIES
     CXX_STANDARD_REQUIRED ON
 )
 
-target_compile_options(RetroEngine PRIVATE -G0)
+target_compile_options(RetroEngine PRIVATE -G0 $<$<COMPILE_LANGUAGE:CXX>:-fpermissive>)
 
 # --- SDL2 (porte do pspdev) ---
 find_package(SDL2 QUIET)
