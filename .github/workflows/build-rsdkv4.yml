@@ -1,0 +1,31 @@
+name: Build RSDKv4 PSP
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar RSDKv4 com pspdev (Docker)
+        run: |
+          docker run --rm -v "$PWD":/src -w /src ghcr.io/pspdev/pspdev:latest sh -c "
+            psp-pacman -Sy --noconfirm --needed sdl2 libogg libvorbis &&
+            psp-cmake -S RSDKv4 -B build-rsdkv4 \
+              -DPLATFORM=PSP \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DRETRO_USE_HW_RENDER=OFF \
+              -DRETRO_MOD_LOADER=OFF \
+              -DRETRO_NETWORKING=OFF &&
+            cmake --build build-rsdkv4 -j2
+          "
+
+      - name: Enviar EBOOT.PBP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Sonic1-PSP-rsdkv4
+          path: build-rsdkv4/EBOOT.PBP
+          if-no-files-found: error

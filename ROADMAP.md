@@ -1,21 +1,22 @@
 # Roadmap — Sonic 1 PSP
 
-Progresso: **2 de 30 passos (7%)** — atualizado em 29/11/2026
+Progresso: **8 de 31 passos (26%)** — atualizado em 29/11/2026
 
 Marque `[x]` quando um passo for concluído.
 
-## Fase 0 — Preparação (2/4)
+## Fase 0 — Preparação (5/5)
 
 - [x] Escolher o caminho: decomp RSDKv4
 - [x] Montar README e Roadmap
-- [ ] Criar o repositório no GitHub (a partir do RSDKv4-Decompilation)
-- [ ] Separar o Data.rsdk do Sonic 1 (2013) da sua cópia, sem subir no repositório
+- [x] Criar o repositório no GitHub
+- [x] Trazer o código do RSDKv4-Decompilation para o repositório
+- [x] Separar o Data.rsdk do Sonic 1 (2013) da sua cópia, sem subir no repositório
 
-## Fase 1 — Build no GitHub Actions (0/3)
+## Fase 1 — Build no GitHub Actions (3/3)
 
-- [ ] Criar o workflow com a imagem Docker do pspdev
-- [ ] Compilar um "hello world" de PSP e gerar o EBOOT.PBP
-- [ ] Testar o hello world no PPSSPP
+- [x] Criar o workflow com a imagem Docker do pspdev
+- [x] Compilar um "hello world" de PSP e gerar o EBOOT.PBP
+- [x] Testar o hello world no PPSSPP
 
 ## Fase 2 — Compilar o RSDKv4 para PSP (0/4)
 
