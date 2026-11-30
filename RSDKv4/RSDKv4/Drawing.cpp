@@ -102,8 +102,15 @@ int InitRenderDevice()
 #endif
 
     SCREEN_CENTERX = SCREEN_XSIZE / 2;
+#ifdef RETRO_PSP
+    Engine.windowScale = 1;
+    Engine.useHQModes  = false;
+    Engine.window = SDL_CreateWindow(gameTitle, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED, 480, 272, flags);
+    PSP_DIAG("SDL_CreateWindow -> %p (%s)", (void *)Engine.window, SDL_GetError());
+#else
     Engine.window  = SDL_CreateWindow(gameTitle, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, SCREEN_XSIZE * Engine.windowScale,
                                      SCREEN_YSIZE * Engine.windowScale, SDL_WINDOW_ALLOW_HIGHDPI | flags);
+#endif
 
     if (!Engine.window) {
         PrintLog("ERROR: failed to create window!");
@@ -112,6 +119,9 @@ int InitRenderDevice()
 
 #if !RETRO_USING_OPENGL
     Engine.renderer = SDL_CreateRenderer(Engine.window, -1, SDL_RENDERER_ACCELERATED);
+#ifdef RETRO_PSP
+    PSP_DIAG("SDL_CreateRenderer -> %p (%s)", (void *)Engine.renderer, SDL_GetError());
+#endif
 
     if (!Engine.renderer) {
         PrintLog("ERROR: failed to create renderer!");
@@ -124,11 +134,15 @@ int InitRenderDevice()
 #if RETRO_SOFTWARE_RENDER
     Engine.screenBuffer = SDL_CreateTexture(Engine.renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, SCREEN_XSIZE, SCREEN_YSIZE);
 
+#ifdef RETRO_PSP
+    PSP_DIAG("screenBuffer -> %p (%s)", (void *)Engine.screenBuffer, SDL_GetError());
+#endif
     if (!Engine.screenBuffer) {
         PrintLog("ERROR: failed to create screen buffer!\nerror msg: %s", SDL_GetError());
         return 0;
     }
 
+#ifndef RETRO_PSP
     Engine.screenBuffer2x =
         SDL_CreateTexture(Engine.renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, SCREEN_XSIZE * 2, SCREEN_YSIZE * 2);
 
@@ -136,6 +150,7 @@ int InitRenderDevice()
         PrintLog("ERROR: failed to create screen buffer HQ!\nerror msg: %s", SDL_GetError());
         return 0;
     }
+#endif
 #endif
 #endif
 

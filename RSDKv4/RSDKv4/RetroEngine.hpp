@@ -526,4 +526,11 @@ public:
 };
 
 extern RetroEngine Engine;
+
+#ifdef RETRO_PSP
+void PspLog(const char *fmt, ...);
+#define PSP_DIAG(...) PspLog(__VA_ARGS__)
+#else
+#define PSP_DIAG(...)
+#endif
 #endif // !RETROENGINE_H

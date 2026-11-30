@@ -54,7 +54,7 @@ void parseArguments(int argc, char *argv[])
 #ifdef RETRO_PSP
 // ---- Diagnóstico para PSP (o PSP não tem console) ----
 // Grava psp_boot.log e psp_stdout.log na pasta do jogo.
-static void PspLog(const char *fmt, ...)
+void PspLog(const char *fmt, ...)
 {
     FILE *f = fopen("psp_boot.log", "a");
     if (!f) return;
