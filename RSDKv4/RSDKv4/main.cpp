@@ -5,6 +5,7 @@
 
 #ifdef RETRO_PSP
 #include <new>
+#include <errno.h>
 #include <malloc.h>
 #include <string.h>
 #include <unistd.h>
@@ -134,25 +135,48 @@ void PspMem(const char *label)
     PspLog("  teste de malloc: %s", line);
 }
 
+// Quando uma alocacao falha, tenta de outras formas e registra o que funcionou
+static void *PspAllocRetry(size_t n, const char *tag, int err)
+{
+    PspLog("  [%s] alocacao de %lu bytes falhou (errno=%d). Tentando alternativas:", tag, (unsigned long)n, err);
+    void *p = malloc(n);
+    PspLog("    de novo malloc(n) -> %p", p);
+    if (p) return p;
+    size_t r = (n + 0xFFFF) & ~(size_t)0xFFFF;
+    p        = malloc(r);
+    PspLog("    malloc(arredondado para 64K = %lu) -> %p", (unsigned long)r, p);
+    if (p) return p;
+    p = memalign(64, n);
+    PspLog("    memalign(64, n) -> %p", p);
+    if (p) return p;
+    p = calloc(1, n);
+    PspLog("    calloc(1, n) -> %p", p);
+    return p;
+}
+
 // Alocacoes grandes do motor (new) aparecem no log; falhas tambem
 void *operator new(size_t n)
 {
     void *p = malloc(n);
+    int err = errno;
     if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
-    if (!p) {
-        if (pspLogReady) PspMem("falha de new");
-        throw std::bad_alloc();
+    if (!p && pspLogReady) {
+        p = PspAllocRetry(n, "new", err);
+        if (!p) PspMem("falha de new");
     }
+    if (!p) throw std::bad_alloc();
     return p;
 }
 void *operator new[](size_t n)
 {
     void *p = malloc(n);
+    int err = errno;
     if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new[](%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
-    if (!p) {
-        if (pspLogReady) PspMem("falha de new[]");
-        throw std::bad_alloc();
+    if (!p && pspLogReady) {
+        p = PspAllocRetry(n, "new[]", err);
+        if (!p) PspMem("falha de new[]");
     }
+    if (!p) throw std::bad_alloc();
     return p;
 }
 void operator delete(void *p) noexcept { free(p); }
@@ -169,13 +193,20 @@ static SDL_free_func pspOrigFree;
 static void *PspSDLMalloc(size_t n)
 {
     void *p = pspOrigMalloc(n);
+    int err = errno;
     if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("SDL malloc(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
+    if (!p && pspLogReady) p = PspAllocRetry(n, "SDL malloc", err);
     return p;
 }
 static void *PspSDLCalloc(size_t a, size_t b)
 {
     void *p = pspOrigCalloc(a, b);
+    int err = errno;
     if (pspLogReady && (a * b >= 128 * 1024 || !p)) PspLog("SDL calloc(%lu KB) -> %s", (unsigned long)(a * b / 1024), p ? "ok" : "FALHOU");
+    if (!p && pspLogReady) {
+        p = PspAllocRetry(a * b, "SDL calloc", err);
+        if (p) memset(p, 0, a * b);
+    }
     return p;
 }
 static void *PspSDLRealloc(void *q, size_t n)
