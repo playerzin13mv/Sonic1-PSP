@@ -132,7 +132,30 @@ int InitRenderDevice()
     SDL_SetRenderDrawBlendMode(Engine.renderer, SDL_BLENDMODE_BLEND);
 
 #if RETRO_SOFTWARE_RENDER
+#ifdef RETRO_PSP
+    {
+        SDL_RendererInfo pspInfo;
+        if (SDL_GetRendererInfo(Engine.renderer, &pspInfo) == 0) {
+            PSP_DIAG("renderer '%s' max_tex=%dx%d formatos=%d", pspInfo.name, pspInfo.max_texture_width, pspInfo.max_texture_height, (int)pspInfo.num_texture_formats);
+            for (Uint32 pf = 0; pf < pspInfo.num_texture_formats; ++pf)
+                PSP_DIAG("  formato[%d] = %s", (int)pf, SDL_GetPixelFormatName(pspInfo.texture_formats[pf]));
+        }
+        void *pspProbe = SDL_calloc(1, 512 * 1024);
+        PSP_DIAG("calloc(512KB) = %p", pspProbe);
+        SDL_free(pspProbe);
+        unsigned int pspTries[3] = { SDL_PIXELFORMAT_BGR565, SDL_PIXELFORMAT_ABGR8888, SDL_PIXELFORMAT_RGB565 };
+        Engine.screenBuffer      = NULL;
+        for (int pt = 0; pt < 3 && !Engine.screenBuffer; ++pt) {
+            SDL_ClearError();
+            Engine.screenBuffer = SDL_CreateTexture(Engine.renderer, pspTries[pt], SDL_TEXTUREACCESS_STREAMING, SCREEN_XSIZE, SCREEN_YSIZE);
+            PSP_DIAG("CreateTexture(%s) -> %p (%s)", SDL_GetPixelFormatName(pspTries[pt]), (void *)Engine.screenBuffer, SDL_GetError());
+            if (Engine.screenBuffer)
+                pspTexFmt = pspTries[pt];
+        }
+    }
+#else
     Engine.screenBuffer = SDL_CreateTexture(Engine.renderer, SDL_PIXELFORMAT_RGB565, SDL_TEXTUREACCESS_STREAMING, SCREEN_XSIZE, SCREEN_YSIZE);
+#endif
 
 #ifdef RETRO_PSP
     PSP_DIAG("screenBuffer -> %p (%s)", (void *)Engine.screenBuffer, SDL_GetError());
@@ -408,7 +431,11 @@ void FlipScreen()
         SDL_LockTexture(Engine.screenBuffer, NULL, (void **)&pixels, &pitch);
         ushort *frameBufferPtr = Engine.frameBuffer;
         for (int y = 0; y < SCREEN_YSIZE; ++y) {
+#ifdef RETRO_PSP
+            PspCopyLine(pixels, frameBufferPtr, SCREEN_XSIZE);
+#else
             memcpy(pixels, frameBufferPtr, SCREEN_XSIZE * sizeof(ushort));
+#endif
             frameBufferPtr += GFX_LINESIZE;
             pixels += pitch / sizeof(ushort);
         }

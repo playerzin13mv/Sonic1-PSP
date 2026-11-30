@@ -529,6 +529,8 @@ extern RetroEngine Engine;
 
 #ifdef RETRO_PSP
 void PspLog(const char *fmt, ...);
+extern unsigned int pspTexFmt;
+void PspCopyLine(ushort *dst, const ushort *src, int w);
 #define PSP_DIAG(...) PspLog(__VA_ARGS__)
 #else
 #define PSP_DIAG(...)

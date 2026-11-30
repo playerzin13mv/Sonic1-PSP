@@ -7,6 +7,16 @@ int taListStore = 0;
 
 void PrintLog(const char *msg, ...)
 {
+#ifdef RETRO_PSP
+    {
+        char pspBuf[0x100];
+        va_list pspArgs;
+        va_start(pspArgs, msg);
+        vsnprintf(pspBuf, sizeof(pspBuf), msg, pspArgs);
+        va_end(pspArgs);
+        PspLog("[PrintLog] %s", pspBuf);
+    }
+#endif
 #ifndef RETRO_DISABLE_LOG
     if (engineDebugMode || Engine.consoleEnabled) {
         char buffer[0x100];

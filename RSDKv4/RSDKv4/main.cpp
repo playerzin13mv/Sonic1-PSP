@@ -71,6 +71,36 @@ static void PspSDLLog(void *userdata, int category, SDL_LogPriority priority, co
     PspLog("[SDL cat=%d prio=%d] %s", category, (int)priority, message);
 }
 
+// Formato de textura que o renderer do PSP aceitou (definido no Drawing.cpp)
+unsigned int pspTexFmt = SDL_PIXELFORMAT_RGB565;
+
+// Copia uma linha do frame buffer do motor (RGB565) para a textura, convertendo as cores
+void PspCopyLine(ushort *dst, const ushort *src, int w)
+{
+    if (pspTexFmt == SDL_PIXELFORMAT_BGR565) {
+        for (int x = 0; x < w; ++x) {
+            ushort v = src[x];
+            dst[x]   = (ushort)(((v & 0xF800) >> 11) | (v & 0x07E0) | ((v & 0x001F) << 11));
+        }
+    }
+    else if (pspTexFmt == SDL_PIXELFORMAT_ABGR8888) {
+        uint *d = (uint *)dst;
+        for (int x = 0; x < w; ++x) {
+            uint v = src[x];
+            uint r = (v >> 11) & 0x1F;
+            uint g = (v >> 5) & 0x3F;
+            uint b = v & 0x1F;
+            r      = (r << 3) | (r >> 2);
+            g      = (g << 2) | (g >> 4);
+            b      = (b << 3) | (b >> 2);
+            d[x]   = 0xFF000000u | (b << 16) | (g << 8) | r;
+        }
+    }
+    else {
+        memcpy(dst, src, w * sizeof(ushort));
+    }
+}
+
 static void PspHeapProbe()
 {
     unsigned long sizes[] = { 1024, 4096, 8192, 16384 };
