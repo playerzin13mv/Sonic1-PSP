@@ -204,7 +204,7 @@ void PspMem(const char *label)
     char line[160];
     int len = 0;
     for (int i = 0; i < 8; ++i) {
-        void *p = malloc(sizes[i] * 1024);
+        void *volatile p = malloc(sizes[i] * 1024);
         if (p) {
             memset(p, 0xA5, sizes[i] * 1024);
             free(p);
@@ -358,7 +358,7 @@ static void PspHeapProbe()
 {
     unsigned long sizes[] = { 1024, 4096, 8192, 16384 };
     for (int i = 0; i < 4; ++i) {
-        void *p = malloc(sizes[i] * 1024);
+        void *volatile p = malloc(sizes[i] * 1024);
         PspLog("heap: malloc(%lu KB) -> %s", sizes[i], p ? "ok" : "FALHOU");
         if (p) free(p);
     }

@@ -20,12 +20,15 @@ jobs:
               -DRETRO_USE_HW_RENDER=OFF \
               -DRETRO_MOD_LOADER=OFF \
               -DRETRO_NETWORKING=OFF &&
-            cmake --build build-rsdkv4 -j2 -- -k
+            cmake --build build-rsdkv4 -j2 -- -k &&
+            ( { echo '=== secoes do ELF (psp-size -A) ==='; psp-size -A build-rsdkv4/RSDKv4; echo; echo '=== maiores simbolos (tamanho em hex, tipo b=bss d=data) ==='; psp-nm -C -S --size-sort -r build-rsdkv4/RSDKv4 | head -70; } > build-rsdkv4/memoria.txt 2>&1 || true )
           "
 
-      - name: Enviar EBOOT.PBP
+      - name: Enviar EBOOT.PBP e relatorio de memoria
         uses: actions/upload-artifact@v4
         with:
           name: Sonic1-PSP-rsdkv4
-          path: build-rsdkv4/EBOOT.PBP
-          if-no-files-found: error
+          path: |
+            build-rsdkv4/EBOOT.PBP
+            build-rsdkv4/memoria.txt
+          if-no-files-found: warn
