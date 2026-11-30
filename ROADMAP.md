@@ -1,6 +1,6 @@
 # Roadmap — Sonic 1 PSP
 
-Progresso: **9 de 31 passos (29%)** — atualizado em 29/11/2026
+Progresso: **13 de 36 passos (36%)** — atualizado em 29/11/2026
 
 Marque `[x]` quando um passo for concluído.
 
@@ -18,18 +18,23 @@ Marque `[x]` quando um passo for concluído.
 - [x] Compilar um "hello world" de PSP e gerar o EBOOT.PBP
 - [x] Testar o hello world no PPSSPP
 
-## Fase 2 — Compilar o RSDKv4 para PSP (1/4)
+## Fase 2 — Compilar o RSDKv4 para PSP (4/4)
 
 - [x] Criar o toolchain/CMake para PSP
-- [ ] Resolver as dependências (SDL2 do pspdev, ogg/vorbis)
-- [ ] Desativar o que não precisa (vídeo de intro, mods, rede)
-- [ ] Build completa sem erros, gerando o EBOOT.PBP
+- [x] Resolver as dependências (SDL2 do pspdev, ogg/vorbis)
+- [x] Desativar o que não precisa (vídeo de intro, mods, rede)
+- [x] Build completa sem erros, gerando o EBOOT.PBP
 
-## Fase 3 — Vídeo (0/3)
+## Fase 3 — Vídeo (1/8)
 
-- [ ] Tela em 480x272
+- [x] Colocar o Data.rsdk na pasta do jogo
+- [ ] Confirmar que o motor encontra e abre o Data.rsdk
+- [ ] Criar log em arquivo para diagnosticar (o PSP não tem console)
+- [ ] Descobrir e corrigir por que o jogo fecha sozinho ao abrir
+- [ ] Tela em 480x272 inicializando sem fechar o jogo
 - [ ] Framebuffer em 16 bits (RGB565)
 - [ ] Mostrar a tela de título
+- [ ] Decidir como desenhar os menus sem OpenGL (render de software ou sceGu)
 
 ## Fase 4 — Controles (0/3)
 

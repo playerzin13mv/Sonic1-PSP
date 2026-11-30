@@ -4,7 +4,7 @@
 
 ## Status
 
-Em planejamento. O passo a passo e o que já foi feito estão no `ROADMAP.md`.
+Em desenvolvimento. As Fases 1 e 2 estão concluídas: o motor RSDKv4 já compila para PSP e gera um `EBOOT.PBP` que abre no PPSSPP. Agora estamos na Fase 3 (vídeo). O passo a passo e o que já foi feito estão no `ROADMAP.md`.
 
 ## O que é
 
@@ -39,6 +39,12 @@ Sonic1-PSP/
 - PPSSPP: crie a pasta `PSP/GAME/Sonic1/` no Memory Stick do emulador e coloque nela o `EBOOT.PBP` e o seu `Data.rsdk`.
 - PSP real (custom firmware): mesma estrutura em `ms0:/PSP/GAME/Sonic1/`.
 - O caminho exato pode mudar durante o desenvolvimento.
+
+## Problemas conhecidos
+
+- O jogo fecha sozinho ao abrir (mensagem `sceKernelExitGame()` no PPSSPP), mesmo com o `Data.rsdk` ao lado do `EBOOT.PBP`. Em investigação.
+- Para diagnosticar, o jogo grava `psp_boot.log` e `psp_stdout.log` na pasta dele.
+- Os menus ainda não têm renderizador próprio para PSP. O build usa render de software porque o PSP não tem OpenGL.
 
 ## Aviso legal
 
