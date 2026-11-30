@@ -5,6 +5,9 @@
 
 #ifdef RETRO_PSP
 #include <new>
+#include <malloc.h>
+#include <string.h>
+#include <unistd.h>
 #include <pspkernel.h>
 #endif
 
@@ -108,29 +111,27 @@ void PspCopyLine(ushort *dst, const ushort *src, int w)
 
 static bool pspLogReady = false;
 
-// Maior malloc que ainda funciona (busca binaria), em bytes
-static unsigned long PspLargestMalloc()
-{
-    unsigned long lo = 0, hi = 64ul * 1024 * 1024;
-    while (hi - lo > 64 * 1024) {
-        unsigned long mid = (lo + hi) / 2;
-        void *p           = malloc(mid);
-        if (p) {
-            free(p);
-            lo = mid;
-        }
-        else {
-            hi = mid;
-        }
-    }
-    return lo;
-}
-
-// Registra quanta memoria ainda existe neste ponto da inicializacao
+// Registra o estado da memoria neste ponto da inicializacao
 void PspMem(const char *label)
 {
-    PspLog("mem[%s]: maior malloc ~%lu KB | sistema: livre=%lu KB maior_bloco=%lu KB", label, PspLargestMalloc() / 1024,
+    struct mallinfo mi = mallinfo();
+    PspLog("mem[%s]: heap total=%lu KB em_uso=%lu KB livre=%lu KB | brk=%p | sistema: livre=%lu KB maior_bloco=%lu KB", label,
+           (unsigned long)mi.arena / 1024, (unsigned long)mi.uordblks / 1024, (unsigned long)mi.fordblks / 1024, sbrk(0),
            (unsigned long)sceKernelTotalFreeMemSize() / 1024, (unsigned long)sceKernelMaxFreeMemSize() / 1024);
+
+    // testa alocar (e escrever) blocos de varios tamanhos
+    unsigned long sizes[] = { 128, 256, 512, 1024, 2048, 4096, 8192, 16384 };
+    char line[160];
+    int len = 0;
+    for (int i = 0; i < 8; ++i) {
+        void *p = malloc(sizes[i] * 1024);
+        if (p) {
+            memset(p, 0xA5, sizes[i] * 1024);
+            free(p);
+        }
+        len += snprintf(line + len, sizeof(line) - len, "%luK:%s ", sizes[i], p ? "ok" : "X");
+    }
+    PspLog("  teste de malloc: %s", line);
 }
 
 // Alocacoes grandes do motor (new) aparecem no log; falhas tambem
@@ -138,14 +139,20 @@ void *operator new(size_t n)
 {
     void *p = malloc(n);
     if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new(%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
-    if (!p) throw std::bad_alloc();
+    if (!p) {
+        if (pspLogReady) PspMem("falha de new");
+        throw std::bad_alloc();
+    }
     return p;
 }
 void *operator new[](size_t n)
 {
     void *p = malloc(n);
     if (pspLogReady && (n >= 128 * 1024 || !p)) PspLog("new[](%lu KB) -> %s", (unsigned long)(n / 1024), p ? "ok" : "FALHOU");
-    if (!p) throw std::bad_alloc();
+    if (!p) {
+        if (pspLogReady) PspMem("falha de new[]");
+        throw std::bad_alloc();
+    }
     return p;
 }
 void operator delete(void *p) noexcept { free(p); }
