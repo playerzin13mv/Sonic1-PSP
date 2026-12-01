@@ -21,7 +21,7 @@ jobs:
               -DRETRO_MOD_LOADER=OFF \
               -DRETRO_NETWORKING=OFF &&
             cmake --build build-rsdkv4 -j2 -- -k &&
-            ( { echo '=== secoes do ELF (psp-size -A) ==='; psp-size -A build-rsdkv4/RSDKv4; echo; echo '=== maiores simbolos (tamanho em hex, tipo b=bss d=data) ==='; psp-nm -C -S --size-sort -r build-rsdkv4/RSDKv4 | head -70; } > build-rsdkv4/memoria.txt 2>&1 || true )
+            ( sh tools/memoria.sh || true )
           "
 
       - name: Enviar EBOOT.PBP e relatorio de memoria
